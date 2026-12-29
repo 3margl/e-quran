@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Quran - صانع ريلز القرآن الكريم</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon">E</div>
+          <div class="brand-text">E-Quran<span>صانع ريلز القرآن الكريم</span></div>
+        </div>
+        <div class="badge" id="status">جاهز للعمل</div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- الخطوة 1: اختيار السورة ونطاق الآيات -->
+      <section class="card step" id="step-quran">
+        <h2 class="step-title"><span class="step-num">1</span>اختر السورة ونطاق الآيات</h2>
+        <div class="row">
+          <div class="form-group">
+            <label>السورة</label>
+            <select id="surahSelect"></select>
+          </div>
+          <div class="form-group">
+            <label>من الآية رقم</label>
+            <input type="number" id="fromAyah" min="1" value="1">
+          </div>
+          <div class="form-group">
+            <label>إلى الآية رقم</label>
+            <input type="number" id="toAyah" min="1" value="5">
+          </div>
+        </div>
+        <button class="btn btn-primary" id="loadAyahs">تحميل النصوص من الإنترنت</button>
+        <div class="ayahs-list" id="ayahsList"></div>
+      </section>
+
+      <!-- الخطوة 2: اختيار القارئ (جاهز من الإنترنت فقط) -->
+      <section class="card step" id="step-audio">
+        <h2 class="step-title"><span class="step-num">2</span>اختر صوت القارئ (من الإنترنت)</h2>
+        <p class="sub">سيتم جلب ملفات صوت كل آية مباشرة من الإنترنت حسب القارئ المختار.</p>
+        <div class="reciter-search-wrap">
+          <input type="search" id="reciterSearch" placeholder="ابحث باسم القارئ أو جودة الصوت..." autocomplete="off">
+        </div>
+        <div class="reciters-grid" id="recitersGrid"></div>
+      </section>
+
+      <!-- الخطوة 3: فيديو أو صورة خلفية من الإنترنت أو الجهاز -->
+      <section class="card step" id="step-video">
+        <h2 class="step-title"><span class="step-num">3</span>اختر خلفية الرييل (فيديو أو صورة)</h2>
+        <div class="aspect-options" role="radiogroup" aria-label="شكل الفديو">
+          <label class="aspect-option selected">
+            <input type="radio" name="videoAspect" value="portrait" checked>
+            <span>طولي 9:16</span>
+          </label>
+          <label class="aspect-option">
+            <input type="radio" name="videoAspect" value="landscape">
+            <span>عريض 16:9</span>
+          </label>
+        </div>
+        <div class="form-group">
+          <label>رفع خلفية من جهازك (صورة أو فيديو عمودي 9:16)</label>
+          <input type="file" id="mediaFile" accept="video/*,image/*">
+          <div class="url-hint">إذا اخترت صورة، سيتم تثبيتها كخلفية طوال الفيديو. إذا اخترت فيديو، سيتم تشغيله كخلفية للرييل.</div>
+        </div>
+        <div class="preview-box" id="mediaPreview">
+          <p class="muted">لم يتم اختيار خلفية بعد</p>
+        </div>
+      </section>
+
+      <!-- الخطوة 4: اختيار الخط العربي -->
+      <section class="card step" id="step-font">
+        <h2 class="step-title"><span class="step-num">4</span>اختر خط الكتابة العربية</h2>
+        <p class="sub">تمت برمجة المعاينة بخط Noto Naskh Arabic لعرض واضح وآيات عادية.</p>
+        <div class="font-grid" id="fontGrid"></div>
+      </section>
+
+      <!-- الخطوة 5: معاينة ومزامنة -->
+      <section class="card step" id="step-preview">
+        <h2 class="step-title"><span class="step-num">5</span>معاينة ومزامنة الآيات مع الصوت</h2>
+        <div class="preview-wrap">
+          <div id="previewStage">
+            <video id="bgVideo" playsinline muted></video>
+            <img id="bgImage" style="display:none; width:100%; height:100%; object-fit:cover;">
+            <div id="overlayText"></div>
+          </div>
+        </div>
+        <div class="controls-row">
+          <button class="btn btn-secondary" id="playPause">تشغيل المعاينة</button>
+          <button class="btn btn-secondary" id="restartPreview">إعادة تشغيل</button>
+          <div class="muted small" id="previewTime">00:00 / 00:00</div>
+        </div>
+      </section>
+
+      <!-- الخطوة 6: إنتاج وتحميل -->
+      <section class="card step export-step" id="step-export">
+        <h2 class="step-title"><span class="step-num">6</span>إنتاج وتحميل الرييل</h2>
+        <p class="sub">سيتم مزامنة ظهور كل آية مع صوت القارئ وتصدير الفيديو بالشكل الذي تختاره.</p>
+        <div class="export-controls">
+          <button class="btn btn-success btn-large" id="exportBtn">إنتاج الرييل وتحميله</button>
+          <button class="btn btn-danger btn-large" id="cancelExport" style="display:none;">إيقاف الإنتاج</button>
+          <div class="spinner" id="exportSpinner" style="display:none;"></div>
+        </div>
+        <div id="exportProgress" class="export-progress" style="display:none; margin-top:10px;">
+          <div class="progress-label" style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:12px; color:var(--muted); font-weight:800;">
+            <span>تقدم الإنتاج</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div id="progressFill" class="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <div id="exportLog" class="muted small"></div>
+        <div id="downloadArea" class="download-area" style="display:none;"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-col">
+          <strong>E-Quran</strong>
+        </div>
+        <div class="footer-col">
+          <strong>انضم إلينا:</strong>
+          <a class="discord-link" href="https://discord.com/invite/NDh6cwGYFj" target="_blank" rel="noopener noreferrer">
+            <span aria-hidden="true">◉</span>
+            سيرفر Discord
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
